@@ -39,20 +39,10 @@
         radial-gradient(circle at 85% 80%, rgba(16, 185, 129, 0.06) 0%, transparent 40%);
     }
 
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #090D16;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #1E293B;
-      border-radius: 9999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #06B6D4;
-    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #090D16; }
+    ::-webkit-scrollbar-thumb { background: #1E293B; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #06B6D4; }
 
     input[type="range"] {
       -webkit-appearance: none;
@@ -82,8 +72,17 @@
       0%, 100% { opacity: 1; }
       50% { opacity: 0.45; }
     }
-    .status-pulse {
-      animation: pulse-glow 2s infinite ease-in-out;
+    .status-pulse { animation: pulse-glow 2s infinite ease-in-out; }
+
+    /* Mantém o relatório renderizado fora da tela para html2canvas funcionar */
+    #print-report-wrapper {
+      position: fixed;
+      left: -10000px;
+      top: 0;
+      width: 794px;
+      background: #ffffff;
+      color: #0f172a;
+      z-index: -1;
     }
 
     @media print {
@@ -92,13 +91,12 @@
         color: #0f172a !important;
         background-image: none !important;
       }
-      .no-print {
-        display: none !important;
-      }
-      #print-report {
+      .no-print { display: none !important; }
+      #print-report-wrapper {
+        position: static !important;
+        left: auto !important;
+        width: 100% !important;
         display: block !important;
-        background: #ffffff !important;
-        color: #0f172a !important;
       }
     }
   </style>
@@ -115,7 +113,7 @@
         <h3 class="text-lg font-bold tracking-tight">Reiniciar Telemetria da Bancada?</h3>
       </div>
       <p class="text-sm text-slate-300 leading-relaxed mb-5">
-        Todos os dados preenchidos, checklists marcados e respostas das questões serão apagados deste navegador. Use esta opção apenas ao iniciar uma nova equipe.
+        Todos os dados preenchidos, checklists marcados e respostas das questões serão apagados deste navegador.
       </p>
       <div class="flex justify-end gap-3">
         <button type="button" onclick="closeResetModal()" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 transition">
@@ -137,7 +135,7 @@
   <!-- INTERFACE PRINCIPAL DO CONSOLE -->
   <div id="app-shell" class="max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5 no-print">
 
-    <!-- BARRA SUPERIOR DE STATUS DA AGÊNCIA -->
+    <!-- BARRA SUPERIOR -->
     <header class="rounded-2xl border border-cyan-500/30 bg-[#111827]/90 backdrop-blur-md p-4 sm:p-5 shadow-xl shadow-cyan-950/20">
       <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-4 border-b border-slate-800">
         <div>
@@ -155,22 +153,16 @@
           </p>
         </div>
 
-        <!-- CRONÔMETRO REGRESSIVO DA MISSÃO -->
+        <!-- CRONÔMETRO -->
         <div class="flex flex-wrap items-center gap-3 rounded-xl border border-slate-800 bg-[#090D16]/90 p-3">
           <div class="pr-2 border-r border-slate-800">
             <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Tempo de Fase</div>
             <div id="timer-display" class="text-2xl font-mono font-bold text-cyan-400 tracking-wider">45:00</div>
           </div>
           <div class="flex flex-wrap items-center gap-1.5">
-            <button type="button" onclick="setTimerPreset(45)" class="px-2.5 py-1.5 rounded-lg text-xs font-mono bg-slate-800/90 hover:bg-cyan-500/20 hover:text-cyan-300 border border-slate-700 transition" title="Fases 1 e 2 (45 min)">
-              45m
-            </button>
-            <button type="button" onclick="setTimerPreset(60)" class="px-2.5 py-1.5 rounded-lg text-xs font-mono bg-slate-800/90 hover:bg-cyan-500/20 hover:text-cyan-300 border border-slate-700 transition" title="Fase 3 (60 min)">
-              60m
-            </button>
-            <button type="button" id="timer-toggle-btn" onclick="toggleTimer()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-600 hover:bg-cyan-500 text-slate-950 transition">
-              Iniciar
-            </button>
+            <button type="button" onclick="setTimerPreset(45)" class="px-2.5 py-1.5 rounded-lg text-xs font-mono bg-slate-800/90 hover:bg-cyan-500/20 hover:text-cyan-300 border border-slate-700 transition">45m</button>
+            <button type="button" onclick="setTimerPreset(60)" class="px-2.5 py-1.5 rounded-lg text-xs font-mono bg-slate-800/90 hover:bg-cyan-500/20 hover:text-cyan-300 border border-slate-700 transition">60m</button>
+            <button type="button" id="timer-toggle-btn" onclick="toggleTimer()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-600 hover:bg-cyan-500 text-slate-950 transition">Iniciar</button>
             <button type="button" onclick="resetTimer()" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition" title="Resetar cronômetro">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
@@ -180,20 +172,16 @@
         </div>
       </div>
 
-      <!-- IDENTIFICAÇÃO DA EQUIPE E PAPÉIS ROTATIVOS -->
+      <!-- IDENTIFICAÇÃO DA EQUIPE -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 pt-4">
         <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-[11px] font-mono uppercase tracking-wider text-cyan-400 mb-1">
-              Nome da Equipe
-            </label>
+            <label class="block text-[11px] font-mono uppercase tracking-wider text-cyan-400 mb-1">Nome da Equipe</label>
             <input type="text" data-field="teamName" placeholder="Ex.: Módulo Orion-04"
               class="w-full rounded-xl border border-slate-700/80 bg-[#090D16] px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none focus:ring-1 focus:ring-cyan-400" />
           </div>
           <div>
-            <label class="block text-[11px] font-mono uppercase tracking-wider text-cyan-400 mb-1">
-              Turma(s)
-            </label>
+            <label class="block text-[11px] font-mono uppercase tracking-wider text-cyan-400 mb-1">Turma(s)</label>
             <input type="text" data-field="classBench" placeholder="Ex.: 2º Ano A, 2º Ano C, 3º Ano A"
               class="w-full rounded-xl border border-slate-700/80 bg-[#090D16] px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none focus:ring-1 focus:ring-cyan-400" />
           </div>
@@ -221,47 +209,31 @@
           </div>
         </div>
 
-        <!-- Painel de Papéis Rotativos -->
+        <!-- PAPÉIS ROTATIVOS -->
         <div class="lg:col-span-5 rounded-xl border border-slate-800 bg-[#090D16]/80 p-3.5 flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between gap-2 mb-2.5">
-              <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-emerald-400">
-                Papéis Ativos na Fase Atual
-              </span>
-              <button type="button" onclick="rotateRoles()" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-mono font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 transition" title="Alternar funções entre os integrantes para a próxima fase">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                </svg>
+              <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-emerald-400">Papéis Ativos na Fase Atual</span>
+              <button type="button" onclick="rotateRoles()" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-mono font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 transition">
                 Rotacionar Papéis
               </button>
             </div>
-
             <div class="space-y-2 text-xs">
               <div class="flex items-center justify-between gap-2">
-                <span class="text-slate-300 font-medium flex items-center gap-1.5">
-                  <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
-                  Eng. de Hardware:
-                </span>
+                <span class="text-slate-300 font-medium">Eng. de Hardware:</span>
                 <select id="role-hardware" data-field="roleHardware" class="w-44 rounded-lg border border-slate-700 bg-[#111827] px-2 py-1 text-xs text-cyan-200 focus:border-cyan-400 focus:outline-none"></select>
               </div>
               <div class="flex items-center justify-between gap-2">
-                <span class="text-slate-300 font-medium flex items-center gap-1.5">
-                  <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-                  Prog. de Bordo (C++):
-                </span>
+                <span class="text-slate-300 font-medium">Prog. de Bordo (C++):</span>
                 <select id="role-coder" data-field="roleCoder" class="w-44 rounded-lg border border-slate-700 bg-[#111827] px-2 py-1 text-xs text-emerald-200 focus:border-emerald-400 focus:outline-none"></select>
               </div>
               <div class="flex items-center justify-between gap-2">
-                <span class="text-slate-300 font-medium flex items-center gap-1.5">
-                  <span class="w-2 h-2 rounded-full bg-amber-400"></span>
-                  Oficial de Telemetria:
-                </span>
+                <span class="text-slate-300 font-medium">Oficial de Telemetria:</span>
                 <select id="role-telemetry" data-field="roleTelemetry" class="w-44 rounded-lg border border-slate-700 bg-[#111827] px-2 py-1 text-xs text-amber-200 focus:border-amber-400 focus:outline-none"></select>
               </div>
             </div>
           </div>
 
-          <!-- Barra de Progresso Geral -->
           <div class="mt-3 pt-2.5 border-t border-slate-800/90">
             <div class="flex items-center justify-between text-[11px] font-mono mb-1">
               <span class="text-slate-400">Progresso Geral da Missão</span>
@@ -275,10 +247,9 @@
       </div>
     </header>
 
-    <!-- NAVEGAÇÃO ENTRE AS 3 FASES DA MISSÃO -->
+    <!-- ABAS -->
     <nav class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-      <button type="button" onclick="switchTab(1)" id="tab-btn-1"
-        class="tab-btn text-left rounded-2xl border border-cyan-400 bg-[#111827] p-3.5 transition shadow-lg shadow-cyan-950/30">
+      <button type="button" onclick="switchTab(1)" id="tab-btn-1" class="tab-btn text-left rounded-2xl border border-cyan-400 bg-[#111827] p-3.5 transition shadow-lg shadow-cyan-950/30">
         <div class="flex items-center justify-between">
           <span class="text-[11px] font-mono uppercase tracking-wider text-cyan-400 font-bold">Fase 01 • Digital + PWM</span>
           <span id="badge-phase-1" class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">0/3</span>
@@ -286,8 +257,7 @@
         <div class="text-sm font-bold text-white mt-1">Ignição Manual e Iluminação</div>
       </button>
 
-      <button type="button" onclick="switchTab(2)" id="tab-btn-2"
-        class="tab-btn text-left rounded-2xl border border-slate-800 bg-[#111827]/60 hover:bg-[#111827] p-3.5 transition">
+      <button type="button" onclick="switchTab(2)" id="tab-btn-2" class="tab-btn text-left rounded-2xl border border-slate-800 bg-[#111827]/60 hover:bg-[#111827] p-3.5 transition">
         <div class="flex items-center justify-between">
           <span class="text-[11px] font-mono uppercase tracking-wider text-amber-400 font-bold">Fase 02 • Bug Hunt</span>
           <span id="badge-phase-2" class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">0/3</span>
@@ -295,8 +265,7 @@
         <div class="text-sm font-bold text-white mt-1">Vírus da Tempestade Solar</div>
       </button>
 
-      <button type="button" onclick="switchTab(3)" id="tab-btn-3"
-        class="tab-btn text-left rounded-2xl border border-slate-800 bg-[#111827]/60 hover:bg-[#111827] p-3.5 transition">
+      <button type="button" onclick="switchTab(3)" id="tab-btn-3" class="tab-btn text-left rounded-2xl border border-slate-800 bg-[#111827]/60 hover:bg-[#111827] p-3.5 transition">
         <div class="flex items-center justify-between">
           <span class="text-[11px] font-mono uppercase tracking-wider text-emerald-400 font-bold">Fase 03 • Sistema Híbrido</span>
           <span id="badge-phase-3" class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">0/3</span>
@@ -305,23 +274,13 @@
       </button>
     </nav>
 
-    <!-- ABA 1: FASE 1 -->
+    <!-- ABA 1 -->
     <section id="tab-panel-1" class="tab-panel space-y-5">
       <div class="rounded-2xl border border-cyan-500/30 bg-[#111827]/90 p-5">
-        <div class="flex items-start gap-3">
-          <div class="p-2.5 rounded-xl bg-cyan-500/10 border border-cyan-500/30 text-cyan-400 shrink-0">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
-            </svg>
-          </div>
-          <div>
-            <h2 class="text-base sm:text-lg font-bold text-white">Briefing da Fase 1: Ignição Manual e Iluminação de Cabine</h2>
-            <p class="text-xs sm:text-sm text-slate-300 mt-1 leading-relaxed">
-              A energia principal da Estação Horizonte-01 caiu após o impacto eletromagnético. Para economizar bateria, a iluminação auxiliar da cabine (<strong>LED Verde</strong>) só deve acender <strong>enquanto o piloto mantiver o botão de segurança pressionado</strong> (<code class="text-cyan-300">HIGH</code>), e a intensidade do brilho deve ser regulada pelo potenciômetro via saída <strong>PWM</strong> (<code class="text-cyan-300">analogWrite</code>).
-            </p>
-          </div>
-        </div>
-
+        <h2 class="text-base sm:text-lg font-bold text-white">Briefing da Fase 1: Ignição Manual e Iluminação de Cabine</h2>
+        <p class="text-xs sm:text-sm text-slate-300 mt-1 leading-relaxed">
+          A iluminação auxiliar da cabine (<strong>LED Verde</strong>) só deve acender <strong>enquanto o piloto mantiver o botão pressionado</strong> (<code class="text-cyan-300">HIGH</code>), com brilho regulado pelo potenciômetro via <strong>PWM</strong> (<code class="text-cyan-300">analogWrite</code>).
+        </p>
         <div class="mt-4 overflow-x-auto rounded-xl border border-slate-800">
           <table class="w-full text-left text-xs">
             <thead class="bg-[#090D16] font-mono text-cyan-400 uppercase text-[11px]">
@@ -336,20 +295,20 @@
               <tr>
                 <td class="px-3.5 py-2.5 font-semibold text-white">Botão Pushbutton</td>
                 <td class="px-3.5 py-2.5 font-mono text-cyan-300">Pino Digital 2</td>
-                <td class="px-3.5 py-2.5"><span class="px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-300 font-mono">INPUT</span></td>
-                <td class="px-3.5 py-2.5 text-slate-300">1 terminal no <strong>5V</strong>; outro terminal no <strong>Pino 2</strong> + resistor <strong>10 kΩ</strong> ligado ao <strong>GND</strong> (<em>pull-down</em>).</td>
+                <td class="px-3.5 py-2.5 font-mono text-cyan-300">INPUT</td>
+                <td class="px-3.5 py-2.5 text-slate-300">1 terminal no <strong>5V</strong>; outro no <strong>Pino 2</strong> + resistor <strong>10 kΩ</strong> ao <strong>GND</strong> (<em>pull-down</em>).</td>
               </tr>
               <tr>
                 <td class="px-3.5 py-2.5 font-semibold text-white">Potenciômetro</td>
                 <td class="px-3.5 py-2.5 font-mono text-amber-300">Pino Analógico A0</td>
-                <td class="px-3.5 py-2.5"><span class="px-2 py-0.5 rounded bg-amber-500/10 text-amber-300 font-mono">ADC (0–1023)</span></td>
-                <td class="px-3.5 py-2.5 text-slate-300">Terminal esquerdo no <strong>5V</strong>, terminal central no <strong>A0</strong>, terminal direito no <strong>GND</strong>.</td>
+                <td class="px-3.5 py-2.5 font-mono text-amber-300">ADC (0–1023)</td>
+                <td class="px-3.5 py-2.5 text-slate-300">Esquerda no <strong>5V</strong>, meio no <strong>A0</strong>, direita no <strong>GND</strong>.</td>
               </tr>
               <tr>
                 <td class="px-3.5 py-2.5 font-semibold text-white">LED Verde (Cabine)</td>
                 <td class="px-3.5 py-2.5 font-mono text-emerald-300">Pino PWM ~9</td>
-                <td class="px-3.5 py-2.5"><span class="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-300 font-mono">PWM (0–255)</span></td>
-                <td class="px-3.5 py-2.5 text-slate-300">Ânodo (+) em série com resistor de <strong>220 Ω</strong> ligado ao <strong>Pino ~9</strong>; Cátodo (-) no <strong>GND</strong>.</td>
+                <td class="px-3.5 py-2.5 font-mono text-emerald-300">PWM (0–255)</td>
+                <td class="px-3.5 py-2.5 text-slate-300">Ânodo (+) + resistor <strong>220 Ω</strong> no <strong>Pino ~9</strong>; Cátodo (-) no <strong>GND</strong>.</td>
               </tr>
             </tbody>
           </table>
@@ -358,333 +317,190 @@
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <div class="lg:col-span-5 rounded-2xl border border-slate-800 bg-[#111827] p-5 space-y-3">
-          <h3 class="text-sm font-mono font-bold uppercase tracking-wider text-emerald-400">
-            Checklist de Validação — Fase 01
-          </h3>
-          <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-800 bg-[#090D16]/70 hover:border-cyan-500/40 cursor-pointer transition">
+          <h3 class="text-sm font-mono font-bold uppercase tracking-wider text-emerald-400">Checklist de Validação — Fase 01</h3>
+          <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-800 bg-[#090D16]/70 cursor-pointer">
             <input type="checkbox" data-check="f1_c1" class="mt-0.5 h-4 w-4 rounded accent-cyan-500" />
-            <span class="text-xs text-slate-200 leading-relaxed">
-              Barramentos <strong>5V</strong> e <strong>GND</strong> comuns conectados corretamente na protoboard (sem curtos).
-            </span>
+            <span class="text-xs text-slate-200">Barramentos <strong>5V</strong> e <strong>GND</strong> comuns conectados corretamente na protoboard.</span>
           </label>
-          <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-800 bg-[#090D16]/70 hover:border-cyan-500/40 cursor-pointer transition">
+          <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-800 bg-[#090D16]/70 cursor-pointer">
             <input type="checkbox" data-check="f1_c2" class="mt-0.5 h-4 w-4 rounded accent-cyan-500" />
-            <span class="text-xs text-slate-200 leading-relaxed">
-              Resistor <strong>pull-down de 10 kΩ</strong> instalado entre o Pino 2 e o GND (evitando leitura flutuante).
-            </span>
+            <span class="text-xs text-slate-200">Resistor <strong>pull-down de 10 kΩ</strong> instalado entre o Pino 2 e o GND.</span>
           </label>
-          <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-800 bg-[#090D16]/70 hover:border-cyan-500/40 cursor-pointer transition">
+          <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-800 bg-[#090D16]/70 cursor-pointer">
             <input type="checkbox" data-check="f1_c3" class="mt-0.5 h-4 w-4 rounded accent-cyan-500" />
-            <span class="text-xs text-slate-200 leading-relaxed">
-              LED Verde conectado em pino com suporte <strong>PWM (~9)</strong> com resistor de proteção de <strong>220 Ω</strong>.
-            </span>
+            <span class="text-xs text-slate-200">LED Verde conectado no pino <strong>PWM (~9)</strong> com resistor de <strong>220 Ω</strong>.</span>
           </label>
         </div>
 
         <div class="lg:col-span-7 rounded-2xl border border-slate-800 bg-[#111827] p-5 space-y-4">
-          <h3 class="text-sm font-mono font-bold uppercase tracking-wider text-cyan-400">
-            Registro de Telemetria &amp; Investigação
-          </h3>
-
+          <h3 class="text-sm font-mono font-bold uppercase tracking-wider text-cyan-400">Registro de Telemetria &amp; Investigação</h3>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-medium text-slate-300 mb-1">
-                Valor Mínimo Lido no Monitor Serial (Potenciômetro / PWM)
-              </label>
+              <label class="block text-xs font-medium text-slate-300 mb-1">Valor Mínimo Lido no Monitor Serial</label>
               <input type="text" data-field="f1_minVal" placeholder="Ex.: ADC = 0 | PWM = 0"
-                class="w-full rounded-xl border border-slate-700 bg-[#090D16] px-3 py-2 font-mono text-xs text-cyan-200 placeholder-slate-600 focus:border-cyan-400 focus:outline-none" />
+                class="w-full rounded-xl border border-slate-700 bg-[#090D16] px-3 py-2 font-mono text-xs text-cyan-200 focus:border-cyan-400 focus:outline-none" />
             </div>
             <div>
-              <label class="block text-xs font-medium text-slate-300 mb-1">
-                Valor Máximo Lido no Monitor Serial (Potenciômetro / PWM)
-              </label>
+              <label class="block text-xs font-medium text-slate-300 mb-1">Valor Máximo Lido no Monitor Serial</label>
               <input type="text" data-field="f1_maxVal" placeholder="Ex.: ADC = 1023 | PWM = 255"
-                class="w-full rounded-xl border border-slate-700 bg-[#090D16] px-3 py-2 font-mono text-xs text-cyan-200 placeholder-slate-600 focus:border-cyan-400 focus:outline-none" />
+                class="w-full rounded-xl border border-slate-700 bg-[#090D16] px-3 py-2 font-mono text-xs text-cyan-200 focus:border-cyan-400 focus:outline-none" />
             </div>
           </div>
-
           <div>
             <label class="block text-xs font-semibold text-amber-300 mb-1.5">
               Questão Investigativa 01: Qual é a função do resistor pull-down de 10 kΩ ligado ao botão? O que acontece se ele for removido?
             </label>
             <textarea rows="3" data-field="f1_q1" placeholder="Explique com base no que a equipe observou na simulação..."
-              class="w-full rounded-xl border border-slate-700 bg-[#090D16] p-3 text-xs text-slate-100 placeholder-slate-600 focus:border-cyan-400 focus:outline-none leading-relaxed"></textarea>
+              class="w-full rounded-xl border border-slate-700 bg-[#090D16] p-3 text-xs text-slate-100 focus:border-cyan-400 focus:outline-none"></textarea>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ABA 2: FASE 2 -->
+    <!-- ABA 2 -->
     <section id="tab-panel-2" class="tab-panel hidden space-y-5">
-      <div class="rounded-2xl border border-amber-500/35 bg-[#111827]/90 p-5">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div class="flex items-start gap-3">
-            <div class="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-400 shrink-0">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-              </svg>
-            </div>
-            <div>
-              <h2 class="text-base sm:text-lg font-bold text-white">Briefing da Fase 2: Vírus da Tempestade Solar (Bug Hunt)</h2>
-              <p class="text-xs sm:text-sm text-slate-300 mt-1 leading-relaxed">
-                Uma interferência solar corrompeu os circuitos e o firmware de telemetria térmica. Selecionem o <strong>Módulo Sabotado</strong> atribuído à sua bancada, utilizem o <strong>Monitor Serial</strong> como instrumento de diagnóstico e documentem a causa raiz da falha.
-              </p>
-            </div>
-          </div>
-
-          <div class="shrink-0 rounded-xl border border-amber-500/40 bg-[#090D16] p-3">
-            <label class="block text-[10px] font-mono uppercase tracking-wider text-amber-400 mb-1">
-              Módulo Sabotado Recebido
-            </label>
-            <select data-field="f2_module" class="w-full sm:w-48 rounded-lg border border-slate-700 bg-[#111827] px-3 py-1.5 font-mono text-xs font-bold text-amber-300 focus:border-amber-400 focus:outline-none">
-              <option value="">-- Selecione --</option>
-              <option value="Módulo 2A (Alfa)">Módulo 2A (Alfa)</option>
-              <option value="Módulo 2B (Beta)">Módulo 2B (Beta)</option>
-              <option value="Módulo 2C (Gama)">Módulo 2C (Gama)</option>
-              <option value="Módulo 2D (Delta)">Módulo 2D (Delta)</option>
-            </select>
-          </div>
+      <div class="rounded-2xl border border-amber-500/35 bg-[#111827]/90 p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-white">Briefing da Fase 2: Vírus da Tempestade Solar (Bug Hunt)</h2>
+          <p class="text-xs sm:text-sm text-slate-300 mt-1">
+            Selecionem o <strong>Módulo Sabotado</strong> recebido, diagnostiquem a falha pelo <strong>Monitor Serial</strong> e registrem a correção.
+          </p>
+        </div>
+        <div class="shrink-0 rounded-xl border border-amber-500/40 bg-[#090D16] p-3">
+          <label class="block text-[10px] font-mono uppercase tracking-wider text-amber-400 mb-1">Módulo Sabotado Recebido</label>
+          <select data-field="f2_module" class="w-full sm:w-48 rounded-lg border border-slate-700 bg-[#111827] px-3 py-1.5 font-mono text-xs font-bold text-amber-300 focus:border-amber-400 focus:outline-none">
+            <option value="">-- Selecione --</option>
+            <option value="Módulo 2A (Alfa)">Módulo 2A (Alfa)</option>
+            <option value="Módulo 2B (Beta)">Módulo 2B (Beta)</option>
+            <option value="Módulo 2C (Gama)">Módulo 2C (Gama)</option>
+            <option value="Módulo 2D (Delta)">Módulo 2D (Delta)</option>
+          </select>
         </div>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <div class="lg:col-span-7 rounded-2xl border border-slate-800 bg-[#111827] p-5 space-y-3.5">
-          <h3 class="text-sm font-mono font-bold uppercase tracking-wider text-amber-400">
-            Relatório Técnico de Depuração (Debug)
-          </h3>
-
+          <h3 class="text-sm font-mono font-bold uppercase tracking-wider text-amber-400">Relatório Técnico de Depuração (Debug)</h3>
           <div>
-            <label class="block text-xs font-medium text-slate-300 mb-1">
-              1. Sintoma observado no circuito ou no Monitor Serial ao iniciar a simulação:
-            </label>
-            <textarea rows="2" data-field="f2_symptom" placeholder="Ex.: Temperatura travada em -50.0 C, LED apagado ou nada aparece no Monitor Serial..."
-              class="w-full rounded-xl border border-slate-700 bg-[#090D16] p-2.5 text-xs text-slate-100 placeholder-slate-600 focus:border-amber-400 focus:outline-none"></textarea>
+            <label class="block text-xs font-medium text-slate-300 mb-1">1. Sintoma observado no circuito ou no Monitor Serial:</label>
+            <textarea rows="2" data-field="f2_symptom" class="w-full rounded-xl border border-slate-700 bg-[#090D16] p-2.5 text-xs text-slate-100 focus:border-amber-400 focus:outline-none"></textarea>
           </div>
-
           <div>
-            <label class="block text-xs font-medium text-slate-300 mb-1">
-              2. Causa raiz identificada (Falha de Hardware na protoboard ou Erro no Código C++?):
-            </label>
-            <textarea rows="2" data-field="f2_rootCause" placeholder="Descreva exatamente qual linha de código ou conexão física estava incorreta..."
-              class="w-full rounded-xl border border-slate-700 bg-[#090D16] p-2.5 text-xs text-slate-100 placeholder-slate-600 focus:border-amber-400 focus:outline-none"></textarea>
+            <label class="block text-xs font-medium text-slate-300 mb-1">2. Causa raiz identificada (Hardware ou Código C++):</label>
+            <textarea rows="2" data-field="f2_rootCause" class="w-full rounded-xl border border-slate-700 bg-[#090D16] p-2.5 text-xs text-slate-100 focus:border-amber-400 focus:outline-none"></textarea>
           </div>
-
           <div>
-            <label class="block text-xs font-medium text-slate-300 mb-1">
-              3. Solução aplicada pela equipe para restaurar a telemetria:
-            </label>
-            <textarea rows="2" data-field="f2_solution" placeholder="Descreva a alteração realizada e o resultado obtido após o reparo..."
-              class="w-full rounded-xl border border-slate-700 bg-[#090D16] p-2.5 text-xs text-slate-100 placeholder-slate-600 focus:border-amber-400 focus:outline-none"></textarea>
+            <label class="block text-xs font-medium text-slate-300 mb-1">3. Solução aplicada pela equipe:</label>
+            <textarea rows="2" data-field="f2_solution" class="w-full rounded-xl border border-slate-700 bg-[#090D16] p-2.5 text-xs text-slate-100 focus:border-amber-400 focus:outline-none"></textarea>
           </div>
         </div>
 
         <div class="lg:col-span-5 rounded-2xl border border-slate-800 bg-[#111827] p-5 flex flex-col justify-between space-y-4">
           <div class="space-y-3">
-            <h3 class="text-sm font-mono font-bold uppercase tracking-wider text-emerald-400">
-              Validação Pós-Reparo — Fase 02
-            </h3>
-            <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-800 bg-[#090D16]/70 hover:border-amber-500/40 cursor-pointer transition">
+            <h3 class="text-sm font-mono font-bold uppercase tracking-wider text-emerald-400">Validação Pós-Reparo — Fase 02</h3>
+            <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-800 bg-[#090D16]/70 cursor-pointer">
               <input type="checkbox" data-check="f2_c1" class="mt-0.5 h-4 w-4 rounded accent-amber-500" />
-              <span class="text-xs text-slate-200 leading-relaxed">
-                Código compilado sem erros de sintaxe e <strong>Monitor Serial (9600 bps)</strong> exibindo valores coerentes.
-              </span>
+              <span class="text-xs text-slate-200">Código compilado sem erros e <strong>Monitor Serial (9600 bps)</strong> ativo.</span>
             </label>
-            <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-800 bg-[#090D16]/70 hover:border-amber-500/40 cursor-pointer transition">
+            <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-800 bg-[#090D16]/70 cursor-pointer">
               <input type="checkbox" data-check="f2_c2" class="mt-0.5 h-4 w-4 rounded accent-amber-500" />
-              <span class="text-xs text-slate-200 leading-relaxed">
-                Sensor <strong>TMP36</strong> testado variando o controle deslizante virtual no Tinkercad.
-              </span>
+              <span class="text-xs text-slate-200">Sensor <strong>TMP36</strong> testado variando o controle deslizante virtual.</span>
             </label>
-            <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-800 bg-[#090D16]/70 hover:border-amber-500/40 cursor-pointer transition">
+            <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-800 bg-[#090D16]/70 cursor-pointer">
               <input type="checkbox" data-check="f2_c3" class="mt-0.5 h-4 w-4 rounded accent-amber-500" />
-              <span class="text-xs text-slate-200 leading-relaxed">
-                Defeito explicado oralmente para a bancada vizinha ou para o(a) professor(a)/bolsista.
-              </span>
+              <span class="text-xs text-slate-200">Defeito explicado oralmente para a bancada vizinha ou docente.</span>
             </label>
           </div>
-
           <div>
             <label class="block text-xs font-semibold text-cyan-300 mb-1.5">
-              Questão Investigativa 02: Qual é a diferença fundamental entre sinais digitais (botão/LED) e sinais analógicos (TMP36/potenciômetro) no Arduino?
+              Questão Investigativa 02: Qual é a diferença fundamental entre sinais digitais e sinais analógicos no Arduino?
             </label>
-            <textarea rows="3" data-field="f2_q2" placeholder="Compare os valores possíveis e as funções utilizadas (digitalRead vs analogRead)..."
-              class="w-full rounded-xl border border-slate-700 bg-[#090D16] p-3 text-xs text-slate-100 placeholder-slate-600 focus:border-cyan-400 focus:outline-none leading-relaxed"></textarea>
+            <textarea rows="3" data-field="f2_q2" class="w-full rounded-xl border border-slate-700 bg-[#090D16] p-3 text-xs text-slate-100 focus:border-cyan-400 focus:outline-none"></textarea>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ABA 3: FASE 3 -->
+    <!-- ABA 3 -->
     <section id="tab-panel-3" class="tab-panel hidden space-y-5">
       <div class="rounded-2xl border border-emerald-500/35 bg-[#111827]/90 p-5">
-        <div class="flex items-start gap-3">
-          <div class="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 shrink-0">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-            </svg>
-          </div>
-          <div>
-            <h2 class="text-base sm:text-lg font-bold text-white">Briefing da Fase 3: Termostato Crítico da Reentrada (Sistema Híbrido)</h2>
-            <p class="text-xs sm:text-sm text-slate-300 mt-1 leading-relaxed">
-              Na manobra final de reentrada atmosférica, integrem todos os sensores e atuadores: o <strong>Potenciômetro (A1)</strong> define o <strong>Limite Crítico (20 °C a 45 °C)</strong>, o <strong>Sensor TMP36 (A0)</strong> mede a <strong>Temperatura Real</strong> do casco e o <strong>Botão (Pino 2)</strong> funciona como <strong>Trava de Armamento</strong>. Se o sistema estiver armado (<code class="text-cyan-300">HIGH</code>) <strong>E</strong> <code class="text-amber-300">tempReal &gt; limiteCritico</code>, o <strong>LED Vermelho</strong> acende com <code class="text-red-400">[ALERTA CRITICO]</code>; caso contrário, o <strong>LED Verde</strong> permanece aceso com <code class="text-emerald-400">[SISTEMA ESTAVEL]</code>.
-            </p>
-          </div>
-        </div>
-
+        <h2 class="text-base sm:text-lg font-bold text-white">Briefing da Fase 3: Termostato Crítico da Reentrada</h2>
+        <p class="text-xs sm:text-sm text-slate-300 mt-1">
+          Se o sistema estiver armado (<code class="text-cyan-300">HIGH</code>) <strong>E</strong> <code class="text-amber-300">tempReal &gt; limiteCritico</code>, acende o <strong>LED Vermelho</strong> com <code class="text-red-400">[ALERTA CRITICO]</code>; senão, mantém o <strong>LED Verde</strong> com <code class="text-emerald-400">[SISTEMA ESTAVEL]</code>.
+        </p>
         <div class="mt-4 overflow-x-auto rounded-xl border border-slate-800">
           <table class="w-full text-left text-xs">
             <thead class="bg-[#090D16] font-mono text-emerald-400 uppercase text-[11px]">
               <tr>
                 <th class="px-3 py-2">Componente</th>
                 <th class="px-3 py-2">Pino Arduino</th>
-                <th class="px-3 py-2">Função na Missão</th>
-                <th class="px-3 py-2">Especificação de Ligação</th>
+                <th class="px-3 py-2">Função</th>
+                <th class="px-3 py-2">Ligação</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-800/80 bg-[#111827]">
-              <tr>
-                <td class="px-3 py-2 font-semibold text-white">Botão Pushbutton</td>
-                <td class="px-3 py-2 font-mono text-cyan-300">Pino 2</td>
-                <td class="px-3 py-2 text-slate-300">Trava de Armamento</td>
-                <td class="px-3 py-2 text-slate-400">5V + Pino 2 com resistor <strong>pull-down 10 kΩ</strong> ao GND.</td>
-              </tr>
-              <tr>
-                <td class="px-3 py-2 font-semibold text-white">Sensor TMP36</td>
-                <td class="px-3 py-2 font-mono text-amber-300">Pino A0</td>
-                <td class="px-3 py-2 text-slate-300">Temperatura Real (°C)</td>
-                <td class="px-3 py-2 text-slate-400">Face plana p/ frente: Esquerda = <strong>5V</strong> | Centro = <strong>A0</strong> | Direita = <strong>GND</strong>.</td>
-              </tr>
-              <tr>
-                <td class="px-3 py-2 font-semibold text-white">Potenciômetro</td>
-                <td class="px-3 py-2 font-mono text-amber-300">Pino A1</td>
-                <td class="px-3 py-2 text-slate-300">Limite Crítico (20–45 °C)</td>
-                <td class="px-3 py-2 text-slate-400">Esquerda = <strong>5V</strong> | Centro = <strong>A1</strong> | Direita = <strong>GND</strong>.</td>
-              </tr>
-              <tr>
-                <td class="px-3 py-2 font-semibold text-white">LED Verde</td>
-                <td class="px-3 py-2 font-mono text-emerald-300">Pino 8</td>
-                <td class="px-3 py-2 text-slate-300">Status Estável</td>
-                <td class="px-3 py-2 text-slate-400">Ânodo + resistor <strong>220 Ω</strong> ao Pino 8; Cátodo ao GND.</td>
-              </tr>
-              <tr>
-                <td class="px-3 py-2 font-semibold text-white">LED Vermelho</td>
-                <td class="px-3 py-2 font-mono text-red-400">Pino 12</td>
-                <td class="px-3 py-2 text-slate-300">Alerta Crítico</td>
-                <td class="px-3 py-2 text-slate-400">Ânodo + resistor <strong>220 Ω</strong> ao Pino 12; Cátodo ao GND.</td>
-              </tr>
+              <tr><td class="px-3 py-2 font-semibold text-white">Botão</td><td class="px-3 py-2 font-mono text-cyan-300">Pino 2</td><td class="px-3 py-2">Trava de Armamento</td><td class="px-3 py-2 text-slate-400">5V + Pino 2 com pull-down 10 kΩ ao GND.</td></tr>
+              <tr><td class="px-3 py-2 font-semibold text-white">Sensor TMP36</td><td class="px-3 py-2 font-mono text-amber-300">Pino A0</td><td class="px-3 py-2">Temperatura Real (°C)</td><td class="px-3 py-2 text-slate-400">Face plana: Esq = 5V | Centro = A0 | Dir = GND.</td></tr>
+              <tr><td class="px-3 py-2 font-semibold text-white">Potenciômetro</td><td class="px-3 py-2 font-mono text-amber-300">Pino A1</td><td class="px-3 py-2">Limite (20–45 °C)</td><td class="px-3 py-2 text-slate-400">Esq = 5V | Centro = A1 | Dir = GND.</td></tr>
+              <tr><td class="px-3 py-2 font-semibold text-white">LED Verde</td><td class="px-3 py-2 font-mono text-emerald-300">Pino 8</td><td class="px-3 py-2">Status Estável</td><td class="px-3 py-2 text-slate-400">Ânodo + resistor 220 Ω no Pino 8; Cátodo no GND.</td></tr>
+              <tr><td class="px-3 py-2 font-semibold text-white">LED Vermelho</td><td class="px-3 py-2 font-mono text-red-400">Pino 12</td><td class="px-3 py-2">Alerta Crítico</td><td class="px-3 py-2 text-slate-400">Ânodo + resistor 220 Ω no Pino 12; Cátodo no GND.</td></tr>
             </tbody>
           </table>
         </div>
       </div>
 
-      <!-- CALCULADORA INTERATIVA DE CALIBRAÇÃO -->
-      <div class="rounded-2xl border border-cyan-500/40 bg-gradient-to-br from-[#111827] to-[#0B1221] p-5 shadow-lg">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3 border-b border-slate-800">
-          <div>
-            <span class="text-[10px] font-mono uppercase tracking-widest text-cyan-400 font-bold">
-              Ferramenta Auxiliar de Bancada
-            </span>
-            <h3 class="text-base font-bold text-white">
-              Calculadora Interativa de Calibração ADC → TMP36 &amp; PWM
-            </h3>
-          </div>
-          <span class="text-xs font-mono text-slate-400">
-            Arraste para validar os cálculos do seu código C++
-          </span>
+      <!-- CALCULADORA -->
+      <div class="rounded-2xl border border-cyan-500/40 bg-gradient-to-br from-[#111827] to-[#0B1221] p-5">
+        <div class="flex justify-between items-center text-xs font-mono mb-2">
+          <span class="text-slate-300">Simulador ADC (<code class="text-cyan-300">analogRead()</code>):</span>
+          <span id="calc-adc-display" class="text-lg font-bold text-cyan-400 bg-cyan-500/10 border border-cyan-500/30 px-3 py-0.5 rounded-lg">153</span>
         </div>
-
-        <div class="mt-4 space-y-4">
-          <div>
-            <div class="flex justify-between items-center text-xs font-mono mb-2">
-              <span class="text-slate-300">Valor Bruto Lido pelo <code class="text-cyan-300">analogRead()</code>:</span>
-              <span id="calc-adc-display" class="text-lg font-bold text-cyan-400 bg-cyan-500/10 border border-cyan-500/30 px-3 py-0.5 rounded-lg">153</span>
-            </div>
-            <input id="adc-slider" type="range" min="0" max="1023" value="153" oninput="updateCalibrationCalc(this.value)" class="w-full" />
-            <div class="flex justify-between text-[10px] font-mono text-slate-500 mt-1">
-              <span>0 (0.00 V)</span>
-              <span>256 (1.25 V)</span>
-              <span>512 (2.50 V)</span>
-              <span>768 (3.75 V)</span>
-              <span>1023 (5.00 V)</span>
-            </div>
+        <input id="adc-slider" type="range" min="0" max="1023" value="153" oninput="updateCalibrationCalc(this.value)" class="w-full" />
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-4">
+          <div class="rounded-xl border border-slate-800 bg-[#090D16] p-3">
+            <div class="text-[10px] font-mono uppercase text-slate-400">1. Tensão (V)</div>
+            <div id="calc-voltage" class="text-lg font-mono font-bold text-white mt-0.5">0.75 V</div>
           </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            <div class="rounded-xl border border-slate-800 bg-[#090D16] p-3">
-              <div class="text-[10px] font-mono uppercase text-slate-400">1. Tensão Elétrica (V)</div>
-              <div id="calc-voltage" class="text-lg font-mono font-bold text-white mt-0.5">0.75 V</div>
-              <div class="text-[10px] font-mono text-slate-500 mt-1">leitura * (5.0 / 1023.0)</div>
-            </div>
-
-            <div class="rounded-xl border border-slate-800 bg-[#090D16] p-3">
-              <div class="text-[10px] font-mono uppercase text-amber-400">2. Temperatura TMP36</div>
-              <div id="calc-temp" class="text-lg font-mono font-bold text-amber-300 mt-0.5">24.8 °C</div>
-              <div class="text-[10px] font-mono text-slate-500 mt-1">(tensao - 0.5) * 100.0</div>
-            </div>
-
-            <div class="rounded-xl border border-slate-800 bg-[#090D16] p-3">
-              <div class="text-[10px] font-mono uppercase text-emerald-400">3. Limite Mapeado (A1)</div>
-              <div id="calc-limit" class="text-lg font-mono font-bold text-emerald-300 mt-0.5">23 °C</div>
-              <div class="text-[10px] font-mono text-slate-500 mt-1">map(adc, 0, 1023, 20, 45)</div>
-            </div>
-
-            <div class="rounded-xl border border-slate-800 bg-[#090D16] p-3">
-              <div class="text-[10px] font-mono uppercase text-cyan-400">4. Saída PWM (8 bits)</div>
-              <div id="calc-pwm" class="text-lg font-mono font-bold text-cyan-300 mt-0.5">38 / 255</div>
-              <div class="text-[10px] font-mono text-slate-500 mt-1">map(adc, 0, 1023, 0, 255)</div>
-            </div>
+          <div class="rounded-xl border border-slate-800 bg-[#090D16] p-3">
+            <div class="text-[10px] font-mono uppercase text-amber-400">2. Temp. TMP36</div>
+            <div id="calc-temp" class="text-lg font-mono font-bold text-amber-300 mt-0.5">24.8 °C</div>
+          </div>
+          <div class="rounded-xl border border-slate-800 bg-[#090D16] p-3">
+            <div class="text-[10px] font-mono uppercase text-emerald-400">3. Limite (A1)</div>
+            <div id="calc-limit" class="text-lg font-mono font-bold text-emerald-300 mt-0.5">23 °C</div>
+          </div>
+          <div class="rounded-xl border border-slate-800 bg-[#090D16] p-3">
+            <div class="text-[10px] font-mono uppercase text-cyan-400">4. Saída PWM</div>
+            <div id="calc-pwm" class="text-lg font-mono font-bold text-cyan-300 mt-0.5">38 / 255</div>
           </div>
         </div>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <div class="lg:col-span-6 rounded-2xl border border-slate-800 bg-[#111827] p-5 space-y-4">
-          <h3 class="text-sm font-mono font-bold uppercase tracking-wider text-emerald-400">
-            Registro dos Testes de Bancada
-          </h3>
-
-          <div class="space-y-3">
-            <div class="rounded-xl border border-emerald-500/30 bg-[#090D16]/80 p-3 space-y-2">
-              <div class="text-xs font-mono font-bold text-emerald-400">CENÁRIO A — [SISTEMA ESTÁVEL] (LED Verde)</div>
-              <div class="grid grid-cols-2 gap-2">
-                <div>
-                  <label class="block text-[10px] font-mono text-slate-400">Temp. Real TMP36 (°C)</label>
-                  <input type="text" data-field="f3_test1Temp" placeholder="Ex.: 24.5 °C"
-                    class="w-full rounded-lg border border-slate-700 bg-[#111827] px-2.5 py-1.5 font-mono text-xs text-white focus:border-emerald-400 focus:outline-none" />
-                </div>
-                <div>
-                  <label class="block text-[10px] font-mono text-slate-400">Limite Potenciômetro (°C)</label>
-                  <input type="text" data-field="f3_test1Limit" placeholder="Ex.: 32 °C"
-                    class="w-full rounded-lg border border-slate-700 bg-[#111827] px-2.5 py-1.5 font-mono text-xs text-white focus:border-emerald-400 focus:outline-none" />
-                </div>
-              </div>
-            </div>
-
-            <div class="rounded-xl border border-red-500/35 bg-[#090D16]/80 p-3 space-y-2">
-              <div class="text-xs font-mono font-bold text-red-400">CENÁRIO B — [ALERTA CRÍTICO] (Trava HIGH + LED Vermelho)</div>
-              <div class="grid grid-cols-2 gap-2">
-                <div>
-                  <label class="block text-[10px] font-mono text-slate-400">Temp. Real TMP36 (°C)</label>
-                  <input type="text" data-field="f3_test2Temp" placeholder="Ex.: 38.2 °C"
-                    class="w-full rounded-lg border border-slate-700 bg-[#111827] px-2.5 py-1.5 font-mono text-xs text-white focus:border-red-400 focus:outline-none" />
-                </div>
-                <div>
-                  <label class="block text-[10px] font-mono text-slate-400">Limite Potenciômetro (°C)</label>
-                  <input type="text" data-field="f3_test2Limit" placeholder="Ex.: 30 °C"
-                    class="w-full rounded-lg border border-slate-700 bg-[#111827] px-2.5 py-1.5 font-mono text-xs text-white focus:border-red-400 focus:outline-none" />
-                </div>
-              </div>
+          <h3 class="text-sm font-mono font-bold uppercase tracking-wider text-emerald-400">Registro dos Testes de Bancada</h3>
+          <div class="rounded-xl border border-emerald-500/30 bg-[#090D16]/80 p-3 space-y-2">
+            <div class="text-xs font-mono font-bold text-emerald-400">CENÁRIO A — [SISTEMA ESTÁVEL] (LED Verde)</div>
+            <div class="grid grid-cols-2 gap-2">
+              <input type="text" data-field="f3_test1Temp" placeholder="Temp. Real (Ex.: 24.5 °C)" class="w-full rounded-lg border border-slate-700 bg-[#111827] px-2.5 py-1.5 font-mono text-xs text-white" />
+              <input type="text" data-field="f3_test1Limit" placeholder="Limite (Ex.: 32 °C)" class="w-full rounded-lg border border-slate-700 bg-[#111827] px-2.5 py-1.5 font-mono text-xs text-white" />
             </div>
           </div>
-
+          <div class="rounded-xl border border-red-500/35 bg-[#090D16]/80 p-3 space-y-2">
+            <div class="text-xs font-mono font-bold text-red-400">CENÁRIO B — [ALERTA CRÍTICO] (LED Vermelho)</div>
+            <div class="grid grid-cols-2 gap-2">
+              <input type="text" data-field="f3_test2Temp" placeholder="Temp. Real (Ex.: 38.2 °C)" class="w-full rounded-lg border border-slate-700 bg-[#111827] px-2.5 py-1.5 font-mono text-xs text-white" />
+              <input type="text" data-field="f3_test2Limit" placeholder="Limite (Ex.: 30 °C)" class="w-full rounded-lg border border-slate-700 bg-[#111827] px-2.5 py-1.5 font-mono text-xs text-white" />
+            </div>
+          </div>
           <div class="space-y-2 pt-2 border-t border-slate-800">
             <label class="flex items-start gap-2.5 cursor-pointer text-xs text-slate-200">
               <input type="checkbox" data-check="f3_c1" class="mt-0.5 h-4 w-4 rounded accent-emerald-500" />
-              <span>Sensor TMP36 (A0) e Potenciômetro (A1) operando simultaneamente sem interferência.</span>
+              <span>Sensor TMP36 (A0) e Potenciômetro (A1) operando simultaneamente.</span>
             </label>
             <label class="flex items-start gap-2.5 cursor-pointer text-xs text-slate-200">
               <input type="checkbox" data-check="f3_c2" class="mt-0.5 h-4 w-4 rounded accent-emerald-500" />
-              <span>Alarme só dispara quando o botão (Pino 2) está armado <strong>E</strong> a temperatura supera o limite.</span>
+              <span>Alarme só dispara quando o botão (Pino 2) está armado <strong>E</strong> temp &gt; limite.</span>
             </label>
             <label class="flex items-start gap-2.5 cursor-pointer text-xs text-slate-200">
               <input type="checkbox" data-check="f3_c3" class="mt-0.5 h-4 w-4 rounded accent-emerald-500" />
@@ -694,97 +510,96 @@
         </div>
 
         <div class="lg:col-span-6 rounded-2xl border border-slate-800 bg-[#111827] p-5 space-y-4">
-          <h3 class="text-sm font-mono font-bold uppercase tracking-wider text-cyan-400">
-            Análise Técnica Final — Questões 03 e 04
-          </h3>
-
+          <h3 class="text-sm font-mono font-bold uppercase tracking-wider text-cyan-400">Análise Técnica Final — Questões 03 e 04</h3>
           <div>
             <label class="block text-xs font-semibold text-amber-300 mb-1.5">
-              Questão Investigativa 03: Por que precisamos utilizar a função <code class="text-cyan-300">map()</code> para converter a leitura do potenciômetro (0 a 1023) antes de usar no PWM ou no limite de temperatura?
+              Questão Investigativa 03: Por que precisamos utilizar a função <code>map()</code>?
             </label>
-            <textarea rows="3" data-field="f3_q3" placeholder="Explique a relação entre as escalas numéricas..."
-              class="w-full rounded-xl border border-slate-700 bg-[#090D16] p-3 text-xs text-slate-100 placeholder-slate-600 focus:border-cyan-400 focus:outline-none leading-relaxed"></textarea>
+            <textarea rows="3" data-field="f3_q3" class="w-full rounded-xl border border-slate-700 bg-[#090D16] p-3 text-xs text-slate-100 focus:border-cyan-400 focus:outline-none"></textarea>
           </div>
-
           <div>
             <label class="block text-xs font-semibold text-emerald-300 mb-1.5">
-              Questão Investigativa 04: Qual é o papel do operador lógico <code class="text-cyan-300">&amp;&amp;</code> (E lógico) e do Monitor Serial na segurança da operação?
+              Questão Investigativa 04: Qual é o papel do operador lógico <code>&amp;&amp;</code> e do Monitor Serial na segurança?
             </label>
-            <textarea rows="3" data-field="f3_q4" placeholder="Explique como as duas condições atuam juntas e como o Serial ajuda na auditoria..."
-              class="w-full rounded-xl border border-slate-700 bg-[#090D16] p-3 text-xs text-slate-100 placeholder-slate-600 focus:border-cyan-400 focus:outline-none leading-relaxed"></textarea>
+            <textarea rows="3" data-field="f3_q4" class="w-full rounded-xl border border-slate-700 bg-[#090D16] p-3 text-xs text-slate-100 focus:border-cyan-400 focus:outline-none"></textarea>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- RODAPÉ COM AÇÕES DE EXPORTAÇÃO E RESET -->
+    <!-- RODAPÉ COM DOIS MODOS DE EXPORTAÇÃO -->
     <footer class="rounded-2xl border border-slate-800 bg-[#111827]/90 p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
       <button type="button" onclick="openResetModal()" class="text-xs font-mono text-slate-400 hover:text-red-400 transition underline underline-offset-4">
         Limpar Dados / Nova Equipe
       </button>
 
-      <button type="button" id="btn-export-pdf" onclick="generateMissionReport()" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-bold bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-slate-950 shadow-lg shadow-cyan-500/20 transition">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-        </svg>
-        <span id="btn-export-text">Gerar Relatório de Missão (Baixar PDF)</span>
-      </button>
+      <div class="flex flex-wrap items-center gap-3 w-full sm:w-auto justify-end">
+        <button type="button" onclick="printNativeReport()" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-cyan-500/40 transition">
+          Imprimir / Salvar PDF (Navegador)
+        </button>
+
+        <button type="button" id="btn-export-pdf" onclick="downloadDirectPdf()" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-bold bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-slate-950 shadow-lg shadow-cyan-500/20 transition">
+          <span id="btn-export-text">Baixar Relatório PDF Direto</span>
+        </button>
+      </div>
     </footer>
   </div>
 
   <!-- ===================================================================== -->
-  <!-- VISUALIZAÇÃO FORMATADA PARA EXPORTAÇÃO EM PDF / IMPRESSÃO             -->
+  <!-- ÁREA DO RELATÓRIO PARA PDF / IMPRESSÃO                                -->
   <!-- ===================================================================== -->
-  <div id="print-report" class="hidden max-w-4xl mx-auto p-6 text-slate-900 bg-white">
-    <div class="border-2 border-slate-900 p-4 mb-4 bg-slate-50">
-      <div class="flex justify-between items-center border-b border-slate-400 pb-2 mb-2 text-xs font-mono uppercase">
-        <span>Comando Aeroespacial Escolar • CEMI Cruzeiro</span>
-        <span id="rep-date"></span>
-      </div>
-      <h1 class="text-lg font-extrabold text-slate-900">RELATÓRIO DE TELEMETRIA — MISSÃO HORIZONTE-01</h1>
-      <p class="text-xs text-slate-600">Registro Oficial de Prototipagem Arduino Uno, Eletrônica e Firmware C++ (Tinkercad)</p>
-
-      <div class="grid grid-cols-2 gap-2 mt-3 text-xs border-t border-slate-300 pt-2">
-        <div><strong>Equipe / Módulo:</strong> <span id="rep-teamName">—</span></div>
-        <div><strong>Turma(s):</strong> <span id="rep-classBench">—</span></div>
-        <div class="col-span-2"><strong>Tripulação:</strong> <span id="rep-members">—</span></div>
-        <div class="col-span-2"><strong>Papéis Finais:</strong> <span id="rep-roles">—</span></div>
-        <div><strong>Checklists Concluídos:</strong> <span id="rep-progress">—</span></div>
-      </div>
-    </div>
-
-    <div class="space-y-3 text-xs leading-relaxed">
-      <div class="border border-slate-300 p-3 rounded">
-        <h2 class="font-bold text-xs uppercase border-b border-slate-300 pb-1 mb-2">Fase 01 — Ignição Manual e Iluminação de Cabine</h2>
-        <p><strong>Leituras Monitor Serial:</strong> Mínimo: <span id="rep-f1-min" class="font-mono">—</span> | Máximo: <span id="rep-f1-max" class="font-mono">—</span></p>
-        <p class="mt-1.5"><strong>Questão 01 (Função do Resistor Pull-Down 10 kΩ):</strong></p>
-        <p id="rep-f1-q1" class="mt-1 p-2 bg-slate-50 border border-slate-200 whitespace-pre-wrap">—</p>
-      </div>
-
-      <div class="border border-slate-300 p-3 rounded">
-        <h2 class="font-bold text-xs uppercase border-b border-slate-300 pb-1 mb-2">Fase 02 — Vírus da Tempestade Solar (Bug Hunt)</h2>
-        <p><strong>Módulo Sabotado Recebido:</strong> <span id="rep-f2-mod" class="font-mono font-bold">—</span></p>
-        <p class="mt-1"><strong>Sintoma Observado:</strong> <span id="rep-f2-sym">—</span></p>
-        <p class="mt-1"><strong>Causa Raiz Identificada:</strong> <span id="rep-f2-cause">—</span></p>
-        <p class="mt-1"><strong>Solução Aplicada:</strong> <span id="rep-f2-sol">—</span></p>
-        <p class="mt-1.5"><strong>Questão 02 (Sinais Digitais vs. Sinais Analógicos):</strong></p>
-        <p id="rep-f2-q2" class="mt-1 p-2 bg-slate-50 border border-slate-200 whitespace-pre-wrap">—</p>
-      </div>
-
-      <div class="border border-slate-300 p-3 rounded">
-        <h2 class="font-bold text-xs uppercase border-b border-slate-300 pb-1 mb-2">Fase 03 — Termostato Crítico da Reentrada</h2>
-        <div class="grid grid-cols-2 gap-2 mb-2">
-          <div class="p-2 bg-slate-50 border border-slate-200">
-            <strong>Teste Estável:</strong> Temp = <span id="rep-f3-t1t" class="font-mono">—</span> | Limite = <span id="rep-f3-t1l" class="font-mono">—</span>
-          </div>
-          <div class="p-2 bg-slate-50 border border-slate-200">
-            <strong>Teste Alerta Crítico:</strong> Temp = <span id="rep-f3-t2t" class="font-mono">—</span> | Limite = <span id="rep-f3-t2l" class="font-mono">—</span>
-          </div>
+  <div id="print-report-wrapper">
+    <div id="print-report" class="p-8 text-slate-900 bg-white">
+      <div class="border-2 border-slate-900 p-4 mb-4 bg-slate-50">
+        <div class="flex justify-between items-center border-b border-slate-400 pb-2 mb-2 text-xs font-mono uppercase">
+          <span>Comando Aeroespacial Escolar • CEMI Cruzeiro</span>
+          <span id="rep-date"></span>
         </div>
-        <p class="mt-1.5"><strong>Questão 03 (Necessidade da função map()):</strong></p>
-        <p id="rep-f3-q3" class="mt-1 p-2 bg-slate-50 border border-slate-200 whitespace-pre-wrap">—</p>
-        <p class="mt-1.5"><strong>Questão 04 (Operador lógico &amp;&amp; e Monitor Serial):</strong></p>
-        <p id="rep-f3-q4" class="mt-1 p-2 bg-slate-50 border border-slate-200 whitespace-pre-wrap">—</p>
+        <h1 class="text-lg font-extrabold text-slate-900">RELATÓRIO DE TELEMETRIA — MISSÃO HORIZONTE-01</h1>
+        <p class="text-xs text-slate-600">Registro Oficial de Prototipagem Arduino Uno, Eletrônica e Firmware C++ (Tinkercad)</p>
+
+        <div class="grid grid-cols-2 gap-2 mt-3 text-xs border-t border-slate-300 pt-2">
+          <div><strong>Equipe / Módulo:</strong> <span id="rep-teamName">—</span></div>
+          <div><strong>Turma(s):</strong> <span id="rep-classBench">—</span></div>
+          <div class="col-span-2"><strong>Tripulação:</strong> <span id="rep-members">—</span></div>
+          <div class="col-span-2"><strong>Papéis Finais:</strong> <span id="rep-roles">—</span></div>
+          <div><strong>Checklists Concluídos:</strong> <span id="rep-progress">—</span></div>
+        </div>
+      </div>
+
+      <div class="space-y-3 text-xs leading-relaxed">
+        <div class="border border-slate-300 p-3 rounded">
+          <h2 class="font-bold text-xs uppercase border-b border-slate-300 pb-1 mb-2">Fase 01 — Ignição Manual e Iluminação de Cabine</h2>
+          <p><strong>Leituras Monitor Serial:</strong> Mínimo: <span id="rep-f1-min" class="font-mono">—</span> | Máximo: <span id="rep-f1-max" class="font-mono">—</span></p>
+          <p class="mt-1.5"><strong>Questão 01 (Função do Resistor Pull-Down 10 kΩ):</strong></p>
+          <p id="rep-f1-q1" class="mt-1 p-2 bg-slate-50 border border-slate-200 whitespace-pre-wrap">—</p>
+        </div>
+
+        <div class="border border-slate-300 p-3 rounded">
+          <h2 class="font-bold text-xs uppercase border-b border-slate-300 pb-1 mb-2">Fase 02 — Vírus da Tempestade Solar (Bug Hunt)</h2>
+          <p><strong>Módulo Sabotado Recebido:</strong> <span id="rep-f2-mod" class="font-mono font-bold">—</span></p>
+          <p class="mt-1"><strong>Sintoma Observado:</strong> <span id="rep-f2-sym">—</span></p>
+          <p class="mt-1"><strong>Causa Raiz Identificada:</strong> <span id="rep-f2-cause">—</span></p>
+          <p class="mt-1"><strong>Solução Aplicada:</strong> <span id="rep-f2-sol">—</span></p>
+          <p class="mt-1.5"><strong>Questão 02 (Sinais Digitais vs. Sinais Analógicos):</strong></p>
+          <p id="rep-f2-q2" class="mt-1 p-2 bg-slate-50 border border-slate-200 whitespace-pre-wrap">—</p>
+        </div>
+
+        <div class="border border-slate-300 p-3 rounded">
+          <h2 class="font-bold text-xs uppercase border-b border-slate-300 pb-1 mb-2">Fase 03 — Termostato Crítico da Reentrada</h2>
+          <div class="grid grid-cols-2 gap-2 mb-2">
+            <div class="p-2 bg-slate-50 border border-slate-200">
+              <strong>Teste Estável:</strong> Temp = <span id="rep-f3-t1t" class="font-mono">—</span> | Limite = <span id="rep-f3-t1l" class="font-mono">—</span>
+            </div>
+            <div class="p-2 bg-slate-50 border border-slate-200">
+              <strong>Teste Alerta Crítico:</strong> Temp = <span id="rep-f3-t2t" class="font-mono">—</span> | Limite = <span id="rep-f3-t2l" class="font-mono">—</span>
+            </div>
+          </div>
+          <p class="mt-1.5"><strong>Questão 03 (Necessidade da função map()):</strong></p>
+          <p id="rep-f3-q3" class="mt-1 p-2 bg-slate-50 border border-slate-200 whitespace-pre-wrap">—</p>
+          <p class="mt-1.5"><strong>Questão 04 (Operador lógico &amp;&amp; e Monitor Serial):</strong></p>
+          <p id="rep-f3-q4" class="mt-1 p-2 bg-slate-50 border border-slate-200 whitespace-pre-wrap">—</p>
+        </div>
       </div>
     </div>
   </div>
@@ -795,29 +610,13 @@
     let state = {
       activeTab: 1,
       fields: {
-        teamName: '',
-        classBench: '',
-        member1: '',
-        member2: '',
-        member3: '',
-        member4: '',
-        roleHardware: '',
-        roleCoder: '',
-        roleTelemetry: '',
-        f1_minVal: '',
-        f1_maxVal: '',
-        f1_q1: '',
-        f2_module: '',
-        f2_symptom: '',
-        f2_rootCause: '',
-        f2_solution: '',
-        f2_q2: '',
-        f3_test1Temp: '',
-        f3_test1Limit: '',
-        f3_test2Temp: '',
-        f3_test2Limit: '',
-        f3_q3: '',
-        f3_q4: '',
+        teamName: '', classBench: '',
+        member1: '', member2: '', member3: '', member4: '',
+        roleHardware: '', roleCoder: '', roleTelemetry: '',
+        f1_minVal: '', f1_maxVal: '', f1_q1: '',
+        f2_module: '', f2_symptom: '', f2_rootCause: '', f2_solution: '', f2_q2: '',
+        f3_test1Temp: '', f3_test1Limit: '', f3_test2Temp: '', f3_test2Limit: '',
+        f3_q3: '', f3_q4: '',
       },
       checks: {
         f1_c1: false, f1_c2: false, f1_c3: false,
@@ -839,15 +638,11 @@
           state.fields = { ...state.fields, ...(parsed.fields || {}) };
           state.checks = { ...state.checks, ...(parsed.checks || {}) };
         }
-      } catch (e) {
-        console.warn('Falha ao ler localStorage:', e);
-      }
+      } catch (e) {}
 
       document.querySelectorAll('[data-field]').forEach(el => {
         const key = el.getAttribute('data-field');
-        if (state.fields[key] !== undefined) {
-          el.value = state.fields[key];
-        }
+        if (state.fields[key] !== undefined) el.value = state.fields[key];
       });
 
       document.querySelectorAll('[data-check]').forEach(el => {
@@ -862,11 +657,7 @@
     }
 
     function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {
-        console.warn('Falha ao salvar localStorage:', e);
-      }
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
     }
 
     function showToast(msg) {
@@ -885,16 +676,14 @@
       document.querySelectorAll('[data-field]').forEach(el => {
         const eventName = el.tagName === 'SELECT' ? 'change' : 'input';
         el.addEventListener(eventName, () => {
-          const key = el.getAttribute('data-field');
-          state.fields[key] = el.value;
+          state.fields[el.getAttribute('data-field')] = el.value;
           saveState();
         });
       });
 
       document.querySelectorAll('[data-check]').forEach(el => {
         el.addEventListener('change', () => {
-          const key = el.getAttribute('data-check');
-          state.checks[key] = el.checked;
+          state.checks[el.getAttribute('data-check')] = el.checked;
           updateProgress();
           saveState();
         });
@@ -907,28 +696,22 @@
         state.fields.member2.trim() || 'Tripulante 02',
         state.fields.member3.trim() || 'Tripulante 03',
       ];
-      if (state.fields.member4.trim()) {
-        members.push(state.fields.member4.trim());
-      }
+      if (state.fields.member4.trim()) members.push(state.fields.member4.trim());
 
-      const roleSelects = [
+      [
         { id: 'role-hardware', field: 'roleHardware', defaultIdx: 0 },
         { id: 'role-coder', field: 'roleCoder', defaultIdx: 1 },
         { id: 'role-telemetry', field: 'roleTelemetry', defaultIdx: 2 },
-      ];
-
-      roleSelects.forEach(({ id, field, defaultIdx }) => {
+      ].forEach(({ id, field, defaultIdx }) => {
         const select = document.getElementById(id);
         const prevVal = state.fields[field];
         select.innerHTML = '';
-
         members.forEach((name) => {
           const opt = document.createElement('option');
           opt.value = name;
           opt.textContent = name;
           select.appendChild(opt);
         });
-
         if (prevVal && members.includes(prevVal)) {
           select.value = prevVal;
         } else {
@@ -946,14 +729,10 @@
       ];
       const totalOptions = selects[0].options.length;
       if (totalOptions < 2) return;
-
       selects.forEach((sel) => {
-        const nextIdx = (sel.selectedIndex + 1) % totalOptions;
-        sel.selectedIndex = nextIdx;
-        const field = sel.getAttribute('data-field');
-        state.fields[field] = sel.value;
+        sel.selectedIndex = (sel.selectedIndex + 1) % totalOptions;
+        state.fields[sel.getAttribute('data-field')] = sel.value;
       });
-
       saveState();
       showToast('PAPÉIS DA TRIPULAÇÃO ROTACIONADOS');
     }
@@ -977,25 +756,17 @@
     }
 
     function updateProgress() {
-      const phases = [
-        ['f1_c1', 'f1_c2', 'f1_c3'],
-        ['f2_c1', 'f2_c2', 'f2_c3'],
-        ['f3_c1', 'f3_c2', 'f3_c3'],
-      ];
+      const phases = [['f1_c1', 'f1_c2', 'f1_c3'], ['f2_c1', 'f2_c2', 'f2_c3'], ['f3_c1', 'f3_c2', 'f3_c3']];
       let totalDone = 0;
-
       phases.forEach((keys, idx) => {
         const done = keys.filter(k => state.checks[k]).length;
         totalDone += done;
         const badge = document.getElementById(`badge-phase-${idx + 1}`);
         badge.textContent = `${done}/${keys.length}`;
-        if (done === keys.length) {
-          badge.className = 'text-[11px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
-        } else {
-          badge.className = 'text-[11px] font-mono px-2 py-0.5 rounded-full bg-slate-800 text-slate-300';
-        }
+        badge.className = done === keys.length
+          ? 'text-[11px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+          : 'text-[11px] font-mono px-2 py-0.5 rounded-full bg-slate-800 text-slate-300';
       });
-
       const pct = Math.round((totalDone / 9) * 100);
       document.getElementById('progress-label').textContent = `${pct}% (${totalDone}/9)`;
       document.getElementById('progress-bar').style.width = `${pct}%`;
@@ -1005,9 +776,8 @@
       const adc = parseInt(rawVal, 10) || 0;
       const voltage = adc * (5.0 / 1023.0);
       const tempC = (voltage - 0.5) * 100.0;
-      const limitC = Math.round(20 + (adc / 1023.0) * (45 - 20));
+      const limitC = Math.round(20 + (adc / 1023.0) * 25);
       const pwm = Math.round((adc / 1023.0) * 255);
-
       document.getElementById('calc-adc-display').textContent = adc;
       document.getElementById('calc-voltage').textContent = `${voltage.toFixed(2)} V`;
       document.getElementById('calc-temp').textContent = `${tempC.toFixed(1)} °C`;
@@ -1018,16 +788,7 @@
     function renderTimer() {
       const mins = Math.floor(timerSeconds / 60);
       const secs = timerSeconds % 60;
-      const display = document.getElementById('timer-display');
-      display.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-
-      if (timerSeconds <= 180 && timerSeconds > 0) {
-        display.className = 'text-2xl font-mono font-bold text-amber-400 tracking-wider status-pulse';
-      } else if (timerSeconds === 0) {
-        display.className = 'text-2xl font-mono font-bold text-red-400 tracking-wider status-pulse';
-      } else {
-        display.className = 'text-2xl font-mono font-bold text-cyan-400 tracking-wider';
-      }
+      document.getElementById('timer-display').textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
     }
 
     function setTimerPreset(minutes) {
@@ -1100,44 +861,41 @@
       document.getElementById('rep-f3-q4').textContent = f.f3_q4 || 'Sem resposta registrada.';
     }
 
-    function generateMissionReport() {
+    function printNativeReport() {
       populateReportFields();
+      window.print();
+    }
 
+    function downloadDirectPdf() {
+      populateReportFields();
       const reportEl = document.getElementById('print-report');
       const btnText = document.getElementById('btn-export-text');
-      const teamSlug = (state.fields.teamName || 'Equipe')
-        .trim()
-        .replace(/[^a-zA-Z0-9_-]+/g, '_');
+      const teamSlug = (state.fields.teamName || 'Equipe').trim().replace(/[^a-zA-Z0-9_-]+/g, '_');
 
-      if (typeof html2pdf !== 'undefined') {
-        btnText.textContent = 'Gerando arquivo PDF...';
-        reportEl.classList.remove('hidden');
+      if (typeof html2pdf === 'undefined') {
+        window.print();
+        return;
+      }
 
-        const opt = {
+      btnText.textContent = 'Gerando PDF...';
+      html2pdf()
+        .set({
           margin: [8, 8, 8, 8],
           filename: `Relatorio_Horizonte01_${teamSlug}.pdf`,
           image: { type: 'jpeg', quality: 0.98 },
           html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
           jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-        };
-
-        html2pdf()
-          .set(opt)
-          .from(reportEl)
-          .save()
-          .then(() => {
-            reportEl.classList.add('hidden');
-            btnText.textContent = 'Gerar Relatório de Missão (Baixar PDF)';
-            showToast('PDF BAIXADO COM SUCESSO!');
-          })
-          .catch(() => {
-            reportEl.classList.add('hidden');
-            btnText.textContent = 'Gerar Relatório de Missão (Baixar PDF)';
-            window.print();
-          });
-      } else {
-        window.print();
-      }
+        })
+        .from(reportEl)
+        .save()
+        .then(() => {
+          btnText.textContent = 'Baixar Relatório PDF Direto';
+          showToast('PDF BAIXADO COM SUCESSO!');
+        })
+        .catch(() => {
+          btnText.textContent = 'Baixar Relatório PDF Direto';
+          window.print();
+        });
     }
 
     function openResetModal() {
@@ -1153,9 +911,7 @@
     }
 
     function executeReset() {
-      try {
-        localStorage.removeItem(STORAGE_KEY);
-      } catch (e) {}
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
       closeResetModal();
       location.reload();
     }
